@@ -1,0 +1,94 @@
+{
+    "HardwareProfiles": {
+        "cpu_low": {
+            "name": "純 CPU / 無獨顯",
+            "desc": "適合無獨立顯卡或低於 4GB VRAM",
+            "ctx_size": 4096,
+            "max_history_tokens": 2000,
+            "gpu_layers": 0,
+            "extra_args": [ "-b", "512", "-ub", "256" ]
+        },
+        "light": {
+            "name": "輕量模式",
+            "desc": "適合 4GB 顯卡 (E2B / E4B)",
+            "ctx_size": 8192,
+            "max_history_tokens": 4000,
+            "gpu_layers": 99,
+            "extra_args": [ "-ctk", "q8_0", "-ctv", "q8_0", "-fa", "on", "-b", "1024", "-ub", "256" ]
+        },
+        "medium": {
+            "name": "均衡模式",
+            "desc": "適合 6G~8G 顯卡 (E4B / 12B)",
+            "ctx_size": 12288,
+            "max_history_tokens": 6000,
+            "gpu_layers": 99,
+            "extra_args": [ "-ctk", "q8_0", "-ctv", "q8_0", "-fa", "on", "-b", "1024", "-ub", "512" ]
+        },
+        "standard": {
+            "name": "標準模式",
+            "desc": "適合 10G~12G 顯卡 (12B)",
+            "ctx_size": 16384,
+            "max_history_tokens": 8000,
+            "gpu_layers": 99,
+            "extra_args": [ "-fa", "on", "-b", "2048", "-ub", "512" ]
+        },
+        "flagship": {
+            "name": "旗艦模式",
+            "desc": "適合 16G~24G+ 顯卡 (26B MoE)",
+            "ctx_size": 32768,
+            "max_history_tokens": 16000,
+            "gpu_layers": 999,
+            "extra_args": [ "-fa", "on", "-b", "2048", "-ub", "512" ]
+        }
+    },
+    "RecommendedModels": [
+        {
+            "id": "gemma-4-E2B-it-Q4_K_M.gguf",
+            "name": "Gemma 4 E2B",
+            "desc": "輕量高速，4GB VRAM，約 3.15GB",
+            "url": "https://huggingface.co/unsloth/gemma-4-E2B-it-GGUF/resolve/main/gemma-4-E2B-it-Q4_K_M.gguf"
+        },
+        {
+            "id": "gemma-4-E4B-it-UD-Q4_K_XL.gguf",
+            "name": "Gemma 4 E4B UD-Q4_K_XL",
+            "desc": "均衡輕量，4~6GB VRAM，約 5.1GB",
+            "url": "https://huggingface.co/unsloth/gemma-4-E4B-it-GGUF/resolve/main/gemma-4-E4B-it-UD-Q4_K_XL.gguf"
+        },
+        {
+            "id": "gemma-4-12b-it-UD-Q4_K_XL.gguf",
+            "name": "Gemma 4 12B UD-Q4_K_XL",
+            "desc": "主力推薦，8~12GB VRAM，約 7.4GB",
+            "url": "https://huggingface.co/unsloth/gemma-4-12b-it-GGUF/resolve/main/gemma-4-12b-it-UD-Q4_K_XL.gguf"
+        },
+        {
+            "id": "gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf",
+            "name": "Gemma 4 26B A4B MoE UD-Q4_K_XL",
+            "desc": "旗艦高智商，16~24GB+ VRAM，約 15.8GB",
+            "url": "https://huggingface.co/unsloth/gemma-4-26B-A4B-it-GGUF/resolve/main/gemma-4-26B-A4B-it-UD-Q4_K_XL.gguf"
+        },
+        {
+            "id": "gemma-4-E2B-it-uncensored-Q4_K_M.gguf",
+            "name": "Gemma 4 E2B Uncensored (TrevorJS Q4_K_M)",
+            "desc": "無限制版，4GB VRAM，約 3.4GB",
+            "url": "https://huggingface.co/TrevorJS/gemma-4-E2B-it-uncensored-GGUF/resolve/main/gemma-4-E2B-it-uncensored-Q4_K_M.gguf"
+        },
+        {
+            "id": "Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf",
+            "name": "Gemma 4 E4B Uncensored Aggressive (HauhauCS)",
+            "desc": "無限制版，6~8GB VRAM，約 5.0GB",
+            "url": "https://huggingface.co/HauhauCS/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive/resolve/main/Gemma-4-E4B-Uncensored-HauhauCS-Aggressive-Q4_K_M.gguf"
+        },
+        {
+            "id": "Gemma4-12B-IT-Abliterated.Q4_K_M.gguf",
+            "name": "Gemma 4 12B Abliterated (DuoNeural Q4_K_M)",
+            "desc": "無限制版，8~12GB VRAM，約 7.5GB",
+            "url": "https://huggingface.co/DuoNeural/Gemma4-12B-IT-Abliterated-GGUF/resolve/main/Gemma4-12B-IT-Abliterated.Q4_K_M.gguf"
+        },
+        {
+            "id": "gemma-4-26B-A4B-it-abliterated-Q4_K_M.gguf",
+            "name": "Gemma 4 26B A4B MoE Abliterated (mradermacher)",
+            "desc": "無限制版，16~24GB+ VRAM，約 16.8GB",
+            "url": "https://huggingface.co/mradermacher/gemma-4-26B-A4B-it-abliterated-GGUF/resolve/main/gemma-4-26B-A4B-it-abliterated-Q4_K_M.gguf"
+        }
+    ]
+}

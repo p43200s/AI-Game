@@ -1,0 +1,24 @@
+﻿{
+    "Project":  {
+                    "Name":  "AI Game",
+                    "Version":  "0.0.1"
+                },
+    "Tools":  {
+                  "Uv":  {
+                             "CurrentVersion":  "0.13.10",
+                             "LastUpdated":  "2026-12-01 11:13:53"
+                         },
+                  "LlamaCpp":  {
+                                   "CurrentVersion":  "b12887",
+                                   "Backend":  "CUDA12",
+                                   "LastUpdated":  "2026-12-01 11:42:38",
+                                   "Port":  8080,
+                                   "ContextSize":  12288,
+                                   "GpuLayers":  99
+                               }
+              },
+    "ModelConfig":  {
+                        "ActiveModel":  "gemma-4-E2B-it-uncensored-Q4_K_M.gguf",
+                        "HardwareProfile":  "medium"
+                    }
+}

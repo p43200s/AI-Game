@@ -1,0 +1,18 @@
+# 排除本地隔離環境、執行檔與大型 AI 模型
+_bin/
+_runtime/
+_models/
+
+# 排除原始碼快照匯出檔與暫存檔
+*_dump.txt
+*.part
+*.log
+
+# 排除開發工具與系統隱藏檔
+.venv/
+venv/
+__pycache__/
+.vscode/
+.idea/
+Thumbs.db
+.DS_Store
