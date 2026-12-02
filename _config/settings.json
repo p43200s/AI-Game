@@ -1,0 +1,33 @@
+{
+    "Project": {
+        "Name": "AI_Game",
+        "Version": "0.0.4"
+    },
+    "LlamaCpp": {
+        "CurrentVersion": "b12924",
+        "Backend": "CUDA13",
+        "LastUpdated": "2026-12-02 20:22:47",
+        "Port": 8080,
+        "ContextSize": 32768,
+        "GpuLayers": 999,
+        "DisableThinking": true
+    },
+    "ModelConfig": {
+        "ActiveModel": "gemma-4-26B-A4B-it-abliterated.Q4_K_M.gguf",
+        "HardwareProfile": "flagship"
+    },
+    "GameConfig": {
+        "ActiveCharacter": "elena.json",
+        "PlayerName": "旅人",
+        "Temperature": 0.85,
+        "TopP": 0.92,
+        "MinP": 0.05,
+        "RepeatPenalty": 1.12,
+        "MaxTokens": 1536,
+        "ShowThinking": false
+    },
+    "UIConfig": {
+        "FontFamily": "Microsoft JhengHei UI",
+        "FontSize": 18
+    }
+}
