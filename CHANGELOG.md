@@ -1,5 +1,37 @@
 # 更新日誌 (Changelog)
 
+## [v0.2.0] - 2026-12-03
+
+### 變更與重構 (Changed)
+* **劇本隔離式資料夾封裝架構 (`data/scenarios/<scenario_id>/`)**
+  * 將原本全局混放的 `data/characters/`、`data/scenes/` 與單一 `schemas.json` 重構為以劇本 ID 隔離的資料夾結構，每個劇本獨立擁有 `scene.json`、`schema_scene.json`、`schema_char.json`、專屬角色卡與選用的 `prompts.json` 覆寫檔。
+  * 全局預設提示詞更名為 `data/default_prompts.json`，支援劇本層級的鍵值繼承與覆寫；NSFW 模式關閉時不再注入任何分級限制字眼，保持 System Prompt 純淨。
+* **主視窗四欄式工作區佈局重構 (`_src/ui_app.py` & `ui_app_*.py`)**
+  * 將主視窗預設尺寸升級為 `1280x800`（最小 `1080x680`），劃分為**左欄**（劇本狀況卡片、開始／存讀檔、NSFW／Debug 開關、三大功能彈窗入口）、**中欄**（純淨故事發展區與重骰／撤回快捷列）、**右欄**（玩家與 NPC 角色配置、大頭照顯示、開局下拉鎖定與未來狀態擴充預留區）及**下欄**（橫跨底部的推論引擎狀態與手動啟動／關閉開關）。
+  * 當手動將 Debug 模式由 `ON` 切換為 `OFF` 且推論引擎尚未運行時，自動觸發背景熱機啟動 `llama-server`。
+* **雙軌字型外觀系統 (`_src/ui_theme.py`)**
+  * 將 `settings.json` 中的 `UIConfig` 拆分為「全局介面（`GlobalFontFamily` / `GlobalFontSize`）」與「故事發展區（`ChatFontFamily` / `ChatFontSize`）」兩組獨立字型與字級設定，並保留舊設定檔自動遷移相容性。
+
+### 新增 (Added)
+* **純標準庫 PNG 角色卡封裝引擎 (`_src/png_card.py`)**
+  * 僅使用 Python 內建 `zlib`、`struct`、`base64`、`json` 實作 PNG `tEXt` chunk（鍵名 `chara`）讀寫與預設質感卡面生成，將角色設定與頭像圖片封裝為標準 `char_<id>.png`，同時向下相容讀取純 `.json` 角色卡。
+* **「自訂工坊」四步獨立編輯器 (`_src/ui_workshop_*.py`)**
+  * 新增工坊入口選單（`ui_workshop_menu.py`）與四個獨立視窗編輯器：
+    1. `ui_workshop_fields.py`：針對當前劇本分別管理 `schema_scene.json` 與 `schema_char.json` 自訂欄位。
+    2. `ui_workshop_scene.py`：管理劇本資料夾新增、複製、刪除與動態場景表單。
+    3. `ui_workshop_char.py`：管理劇本專屬角色卡，支援匯入 PNG/JPG/BMP/GIF 大頭照並自動轉檔封裝為 `char_<id>.png`。
+    4. `ui_workshop_prompts.py`：編輯劇本專屬 Prompt 模板，動態顯示該劇本所有 `{scene_*}`、`{npc_*}`、`{player_*}` 可用變數並支援一鍵還原繼承全局預設。
+* **四大獨立輔助彈窗 (`_src/ui_dialogs_main.py`)**
+  * 新增「劇本選擇器 (`ScenarioSelectorDialog`)」、「多筆存檔管理視窗 (`SaveManagerDialog`，支援當前劇本／全部劇本過濾與刪除)」、「唯讀角色詳細資訊視窗 (`CharacterDetailDialog`)」與「介面外觀雙軌預覽視窗 (`AppearanceDialog`)」。
+* **環境設定硬體參數自訂與防呆機制 (`_src/ui_sys_models.py` & `_src/eng_server.py`)**
+  * 於 `settings.json` 新增 `HardwareCustom` 區塊，支援一鍵套用預設範本後再自由微調 `ctx_size`（自動 256 倍數對齊）、`max_history_tokens`（強制 $\le$ `ctx_size - 1024`）、`gpu_layers`、`batch_size`、`ubatch_size`（強制 $\le$ `batch_size`）、`flash_attn` 與 `kv_cache_quant`，並於儲存後詢問重啟運行中的伺服器。
+
+### 移除 (Removed)
+* **移除對話輸入框 `/` 斜線指令攔截機制**
+  * 移除 `/save`、`/retry`、`/undo`、`/name` 等文字指令解析，讓中欄輸入框回歸純粹的角色對話與動作輸入，所有控制功能統一由視覺化按鈕與獨立彈窗執行。
+* **移除舊版四合一分頁編輯器 (`_src/ui_editor_dialog.py`、`_src/ui_editor_tabs.py`)**
+  * 全面由劇本隔離式的「自訂工坊」四步獨立視窗取代。
+
 ## [v0.1.0] - 2026-12-03
 
 ### 變更與重構 (Changed)

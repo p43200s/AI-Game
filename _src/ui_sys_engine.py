@@ -9,7 +9,7 @@ from ui_theme import make_font
 
 
 class EngineManagerTab:
-    """系統管理分頁 1：llama.cpp 引擎安裝與伺服器控制"""
+    """環境設定分頁 1：llama.cpp 引擎安裝與伺服器控制"""
 
     def __init__(
         self,
@@ -21,7 +21,7 @@ class EngineManagerTab:
         reset_progress_fn: Callable[[], None],
         cancel_event: threading.Event,
         refresh_all_fn: Callable[[], None],
-        dialog_window: ctk.CTkToplevel
+        dialog_window: ctk.CTkToplevel,
     ) -> None:
         self.parent = parent
         self._is_busy = is_busy_fn
@@ -45,7 +45,7 @@ class EngineManagerTab:
         lbl_intro = ctk.CTkLabel(
             self.parent,
             text="安裝或切換推論後端（自動從 GitHub 抓取最新正式版）：",
-            anchor="w"
+            anchor="w",
         )
         lbl_intro.pack(fill="x", padx=10, pady=(10, 6))
         self._labels.append(lbl_intro)
@@ -61,7 +61,7 @@ class EngineManagerTab:
                 self.parent,
                 text=label,
                 anchor="w",
-                command=lambda b=code: self._on_install_engine(b)
+                command=lambda b=code: self._on_install_engine(b),
             )
             btn.pack(fill="x", padx=10, pady=4)
             self.action_widgets.append(btn)
@@ -109,7 +109,7 @@ class EngineManagerTab:
                 backend=backend,
                 on_progress=lambda d, t, s: self.dialog.after(0, lambda: self._update_progress(d, t, s)),
                 on_status=lambda st: self.dialog.after(0, lambda m=st: self._set_status(m)),
-                cancel_event=self.cancel_event
+                cancel_event=self.cancel_event,
             )
 
             def done() -> None:

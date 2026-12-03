@@ -1,4 +1,3 @@
-import re
 import json
 import threading
 import urllib.request
@@ -6,10 +5,11 @@ import urllib.error
 from typing import Callable
 
 from data_schema import (
-    load_schemas,
-    load_prompts,
+    load_scenario_schema_char,
+    load_scenario_schema_scene,
+    load_effective_prompts,
     build_template_variables,
-    safe_render_template,
+    render_system_prompt,
     get_available_variable_names,
 )
 
@@ -23,7 +23,7 @@ def estimate_tokens(port: int, text: str) -> int:
         req = urllib.request.Request(
             f"http://127.0.0.1:{port}/tokenize",
             data=payload,
-            headers={"Content-Type": "application/json"}
+            headers={"Content-Type": "application/json"},
         )
         with urllib.request.urlopen(req, timeout=2) as r:
             data = json.loads(r.read().decode("utf-8"))
@@ -41,14 +41,17 @@ def build_prompt_messages(
     summary: str,
     history: list[dict],
     max_hist_tokens: int,
-    port: int
+    port: int,
+    scenario_id: str = "gray_harbor",
 ) -> tuple[list[dict], list[dict], dict]:
     """
-    熱重載 prompts.json 與 schemas.json，渲染完整 System Prompt 與滑動歷史視窗。
+    熱重載指定劇本的 Schema 與有效 Prompt 模板，渲染完整 System Prompt 與滑動歷史視窗。
     回傳 (messages, trimmed_history, debug_info_dict)
     """
-    schemas = load_schemas()
-    prompts = load_prompts()
+    sid = str((scene or {}).get("id") or scenario_id or "gray_harbor")
+    schema_char = load_scenario_schema_char(sid)
+    schema_scene = load_scenario_schema_scene(sid)
+    prompts = load_effective_prompts(sid)
 
     variables = build_template_variables(
         npc_char=npc_char,
@@ -57,16 +60,12 @@ def build_prompt_messages(
         scene=scene,
         nsfw_mode=nsfw_mode,
         summary=summary,
-        schemas=schemas,
+        schema_char=schema_char,
+        schema_scene=schema_scene,
         prompts=prompts,
     )
 
-    raw_system_prompt = safe_render_template(
-        prompts.get("system_template", ""),
-        variables
-    )
-    # 壓縮連續三個以上的換行，保持提示詞排版整潔
-    system_prompt = re.sub(r"\n{3,}", "\n\n", raw_system_prompt).strip()
+    system_prompt = render_system_prompt(prompts, variables)
     system_msg = {"role": "system", "content": system_prompt}
 
     kept_rev = []
@@ -83,7 +82,6 @@ def build_prompt_messages(
 
     trimmed_history = list(reversed(kept_rev))
 
-    # 計算各區塊 Token 估算供 Debug 模式檢視
     npc_block_text = variables.get("npc_fields_block", "")
     scene_block_text = variables.get("scene_fields_block", "")
     player_sec_text = variables.get("player_section", "")
@@ -107,7 +105,11 @@ def build_prompt_messages(
     debug_info_dict = {
         "system_prompt": system_prompt,
         "token_breakdown": token_breakdown,
-        "available_variables": get_available_variable_names(schemas),
+        "available_variables": get_available_variable_names(
+            schema_char=schema_char,
+            schema_scene=schema_scene,
+            scenario_id=sid,
+        ),
         "active_variables": variables,
         "nsfw_mode": nsfw_mode,
         "kept_turns": len(trimmed_history),
@@ -124,7 +126,7 @@ def stream_chat_completion(
     on_token: Callable[[str], None] | None = None,
     on_thinking: Callable[[str], None] | None = None,
     on_error: Callable[[str], None] | None = None,
-    stop_event: threading.Event | None = None
+    stop_event: threading.Event | None = None,
 ) -> str:
     """發送 SSE 串流請求，透過 callback 即時回傳文字片段"""
     url = f"http://127.0.0.1:{port}/v1/chat/completions"
@@ -137,13 +139,13 @@ def stream_chat_completion(
         "top_p": game_cfg.get("TopP", 0.92),
         "min_p": game_cfg.get("MinP", 0.05),
         "repeat_penalty": game_cfg.get("RepeatPenalty", 1.12),
-        "max_tokens": game_cfg.get("MaxTokens", 1536)
+        "max_tokens": game_cfg.get("MaxTokens", 1536),
     }
 
     req = urllib.request.Request(
         url,
         data=json.dumps(payload).encode("utf-8"),
-        headers={"Content-Type": "application/json"}
+        headers={"Content-Type": "application/json"},
     )
 
     full_reply = []
