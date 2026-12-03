@@ -1,7 +1,7 @@
 {
     "Project": {
-        "Name": "AI_Game",
-        "Version": "0.0.4"
+        "Name": "LoreBox",
+        "Version": "0.1.0"
     },
     "LlamaCpp": {
         "CurrentVersion": "b12924",
@@ -13,12 +13,16 @@
         "DisableThinking": true
     },
     "ModelConfig": {
-        "ActiveModel": "gemma-4-26B-A4B-it-abliterated.Q4_K_M.gguf",
+        "ActiveModel": "gemma-4-E2B-it-uncensored-Q4_K_M.gguf",
         "HardwareProfile": "flagship"
     },
     "GameConfig": {
         "ActiveCharacter": "elena.json",
+        "ActiveScene": "gray_harbor_tavern.json",
+        "ActivePlayerCharacter": "traveler.json",
         "PlayerName": "旅人",
+        "NSFWMode": false,
+        "DebugMode": false,
         "Temperature": 0.85,
         "TopP": 0.92,
         "MinP": 0.05,
@@ -28,6 +32,6 @@
     },
     "UIConfig": {
         "FontFamily": "Microsoft JhengHei UI",
-        "FontSize": 18
+        "FontSize": 16
     }
 }

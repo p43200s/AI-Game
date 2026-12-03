@@ -1,12 +1,23 @@
+import re
 import json
 import threading
 import urllib.request
 import urllib.error
 from typing import Callable
 
+from data_schema import (
+    load_schemas,
+    load_prompts,
+    build_template_variables,
+    safe_render_template,
+    get_available_variable_names,
+)
+
 
 def estimate_tokens(port: int, text: str) -> int:
     """呼叫 llama-server 原生 /tokenize 端點精準計算 Token 數"""
+    if not text:
+        return 0
     try:
         payload = json.dumps({"content": text}).encode("utf-8")
         req = urllib.request.Request(
@@ -22,27 +33,41 @@ def estimate_tokens(port: int, text: str) -> int:
 
 
 def build_prompt_messages(
-    char: dict,
+    npc_char: dict,
+    player_char: dict | None,
     player_name: str,
+    scene: dict | None,
+    nsfw_mode: bool,
     summary: str,
     history: list[dict],
     max_hist_tokens: int,
     port: int
-) -> tuple[list[dict], list[dict]]:
-    sys_parts = [
-        f"【角色設定】\n{char.get('persona', '')}",
-        f"【世界觀背景】\n{char.get('world_setting', '')}",
-        (
-            f"【互動規則】\n"
-            f"1. 玩家的名字是「{player_name}」。\n"
-            f"2. 請以第一人稱沉浸式扮演「{char.get('name', '角色')}」，可搭配 *星號* 描寫神態與動作。\n"
-            f"3. 絕對不要代替「{player_name}」說話或行動，不要跳出角色。"
-        )
-    ]
-    if summary:
-        sys_parts.append(f"【先前劇情記憶摘要】\n{summary}")
+) -> tuple[list[dict], list[dict], dict]:
+    """
+    熱重載 prompts.json 與 schemas.json，渲染完整 System Prompt 與滑動歷史視窗。
+    回傳 (messages, trimmed_history, debug_info_dict)
+    """
+    schemas = load_schemas()
+    prompts = load_prompts()
 
-    system_msg = {"role": "system", "content": "\n\n".join(sys_parts)}
+    variables = build_template_variables(
+        npc_char=npc_char,
+        player_char=player_char,
+        player_name=player_name,
+        scene=scene,
+        nsfw_mode=nsfw_mode,
+        summary=summary,
+        schemas=schemas,
+        prompts=prompts,
+    )
+
+    raw_system_prompt = safe_render_template(
+        prompts.get("system_template", ""),
+        variables
+    )
+    # 壓縮連續三個以上的換行，保持提示詞排版整潔
+    system_prompt = re.sub(r"\n{3,}", "\n\n", raw_system_prompt).strip()
+    system_msg = {"role": "system", "content": system_prompt}
 
     kept_rev = []
     acc_tokens = 0
@@ -57,7 +82,39 @@ def build_prompt_messages(
         acc_tokens += t_cnt
 
     trimmed_history = list(reversed(kept_rev))
-    return [system_msg] + trimmed_history, trimmed_history
+
+    # 計算各區塊 Token 估算供 Debug 模式檢視
+    npc_block_text = variables.get("npc_fields_block", "")
+    scene_block_text = variables.get("scene_fields_block", "")
+    player_sec_text = variables.get("player_section", "")
+    rules_nsfw_text = f"{variables.get('rules_text', '')}\n\n{variables.get('nsfw_text', '')}".strip()
+    summary_sec_text = variables.get("summary_section", "").strip()
+
+    token_breakdown = {
+        "system_total": estimate_tokens(port, system_prompt),
+        "npc_fields": estimate_tokens(port, npc_block_text),
+        "scene_fields": estimate_tokens(port, scene_block_text),
+        "player_section": estimate_tokens(port, player_sec_text),
+        "rules_and_nsfw": estimate_tokens(port, rules_nsfw_text),
+        "summary": estimate_tokens(port, summary_sec_text),
+        "history_kept": acc_tokens,
+        "history_budget": max_hist_tokens,
+    }
+    token_breakdown["prompt_total"] = (
+        token_breakdown["system_total"] + token_breakdown["history_kept"]
+    )
+
+    debug_info_dict = {
+        "system_prompt": system_prompt,
+        "token_breakdown": token_breakdown,
+        "available_variables": get_available_variable_names(schemas),
+        "active_variables": variables,
+        "nsfw_mode": nsfw_mode,
+        "kept_turns": len(trimmed_history),
+        "total_turns": len(history),
+    }
+
+    return [system_msg] + trimmed_history, trimmed_history, debug_info_dict
 
 
 def stream_chat_completion(

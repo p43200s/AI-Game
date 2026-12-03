@@ -7,6 +7,7 @@ from tkinter import messagebox
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from sys_config import load_settings, load_catalog
+from data_templates import ensure_default_data
 from ui_app import AIGameApp
 
 
@@ -14,6 +15,7 @@ def main() -> None:
     try:
         load_settings()
         load_catalog()
+        ensure_default_data()
     except Exception as e:
         root = tk.Tk()
         root.withdraw()

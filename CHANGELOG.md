@@ -1,5 +1,25 @@
 # 更新日誌 (Changelog)
 
+## [v0.1.0] - 2026-12-03
+
+### 變更與重構 (Changed)
+* **專案正式更名為 LoreBox 並重整目錄結構**
+  * 將原 `_bin/`、`_models/` 集中至 `bin/`（包含 `bin/python/`、`bin/llama/`、`bin/models/`）。
+  * 將原 `_data/` 更名為 `data/`，並將設定檔 `settings.json` 與 `models_catalog.json` 移至專案根目錄。
+* **側邊欄緊湊化佈局重構 (`_src/ui_app_sidebar.py`)**
+  * 側邊欄寬度調整為 `280px`，整合「場景選擇」、「NPC 角色」、「主角身分」三合一劇本選單，並將對話操作按鈕重排為 2x2 緊湊網格。
+
+### 新增 (Added)
+* **完全資料驅動引擎（Templates / Schemas / Prompts）**
+  * 新增 `_src/data_templates.py`：啟動時自動檢查並還原缺失的 `schemas.json`、`prompts.json`、預設角色卡（艾琳娜、北境獵人）與預設場景卡（灰港・迷霧提燈酒館）。
+  * 新增 `_src/data_schema.py`：支援動態欄位結構、舊版卡片欄位自動遷移（`persona` → `personality`、`world_setting` → `background`）、非破壞性欄位隱藏，以及雙軌模板變數渲染（`{npc_fields_block}` 與 `{npc_<key>}`）。
+* **主角與 NPC 共用角色卡機制**
+  * 支援選擇任意角色卡作為主角代入設定，或維持「不套用角色卡（自訂名稱）」；開場白支援場景卡 `opening_override` 優先覆寫及 `{player}`、`{scene_name}` 佔位符替換。
+* **四合一「劇本與規則編輯器」(`_src/ui_editor_dialog.py` & `_src/ui_editor_tabs.py`)**
+  * 整合「角色卡編輯」、「場景卡編輯」、「欄位結構 Schema」與「Prompt 規則編輯」四大分頁，支援熱重載與一鍵還原預設範本。
+* **NSFW 無限制模式與 Debug 預覽模式**
+  * 側邊欄新增即時開關：開啟 `Debug 模式` 可完全跳過推論引擎，直接於對話區檢視完整組裝的 System Prompt、裁剪歷史、各區塊 Token 估算與可用變數清單。
+
 ## [v0.0.3] - 2026-12-02
 
 ### 新增 (Added)

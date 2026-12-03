@@ -14,6 +14,7 @@ ROOT_DIR = Path(__file__).resolve().parent.parent
 CURRENT_SCRIPT = Path(__file__).resolve()
 
 EXCLUDED_DIRS = {
+    "bin",
     "_bin",
     "_runtime",
     "_models",
@@ -44,24 +45,29 @@ ALLOWED_EXTENSIONS = {
 
 
 def get_project_metadata(base_dir: Path) -> tuple[str, str]:
-    """從 _config/settings.json 與 CHANGELOG.md 解析專案名稱與版本號。"""
+    """從 settings.json 與 CHANGELOG.md 解析專案名稱與版本號。"""
     app_name = None
     version = None
 
-    # 1. 優先從 _config/settings.json 讀取（相容 PascalCase 與 snake_case，並處理 UTF-8 BOM）
-    settings_path = base_dir / "_config" / "settings.json"
-    if settings_path.is_file():
-        try:
-            data = json.loads(settings_path.read_text(encoding="utf-8-sig"))
-            proj = data.get("Project") or data.get("project")
-            if isinstance(proj, dict):
-                app_name = proj.get("Name") or proj.get("name") or app_name
-                version = proj.get("Version") or proj.get("version") or version
+    # 1. 優先從根目錄 settings.json 讀取（相容舊版 _config/settings.json）
+    candidate_paths = [
+        base_dir / "settings.json",
+        base_dir / "_config" / "settings.json",
+    ]
+    for settings_path in candidate_paths:
+        if settings_path.is_file():
+            try:
+                data = json.loads(settings_path.read_text(encoding="utf-8-sig"))
+                proj = data.get("Project") or data.get("project")
+                if isinstance(proj, dict):
+                    app_name = proj.get("Name") or proj.get("name") or app_name
+                    version = proj.get("Version") or proj.get("version") or version
 
-            app_name = data.get("AppName") or data.get("app_name") or app_name
-            version = data.get("Version") or data.get("version") or version
-        except Exception as e:
-            print(f"[警告] 解析 settings.json 失敗：{e}")
+                app_name = data.get("AppName") or data.get("app_name") or app_name
+                version = data.get("Version") or data.get("version") or version
+                break
+            except Exception as e:
+                print(f"[警告] 解析 {settings_path.name} 失敗：{e}")
 
     # 2. 若 settings.json 未設定版本，則退回從 CHANGELOG.md 抓取最新版本號
     if not version:
@@ -75,8 +81,8 @@ def get_project_metadata(base_dir: Path) -> tuple[str, str]:
             except Exception as e:
                 print(f"[警告] 解析 CHANGELOG.md 失敗：{e}")
 
-    final_name = str(app_name or "AI_Game").strip()
-    clean_version = str(version or "0.0.1").lstrip("v").strip()
+    final_name = str(app_name or "LoreBox").strip()
+    clean_version = str(version or "0.1.0").lstrip("v").strip()
     return final_name, clean_version
 
 
@@ -139,7 +145,7 @@ def build_tree_lines(current_dir: Path, target_set: set[Path], prefix: str = "")
 def invoke_code_dump() -> None:
     try:
         app_name, ver_tag = get_project_metadata(ROOT_DIR)
-        safe_app_name = re.sub(r'[\\/:*?"<>|\s]+', "", app_name).strip() or "AI_Game"
+        safe_app_name = re.sub(r'[\\/:*?"<>|\s]+', "", app_name).strip() or "LoreBox"
 
         output_file = f"{safe_app_name}_v{ver_tag}_dump.txt"
         output_path = ROOT_DIR / output_file
